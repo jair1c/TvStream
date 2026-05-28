@@ -799,8 +799,9 @@
 // ────────────────────────────────────────────
 // CONFIG — cambia "api.php" por tu URL real
 // ────────────────────────────────────────────
-const API_SCHEDULE = '/api/schedule?type=schedule';
-const API_CHANNELS = '/api/schedule?type=channels';
+const API_KEY = 'ocmzqgvwVNeL9NBPDHReGVwg78iZNI';
+const API_SCHEDULE = `https://ofutbol.jdoxx.com/api/shedule/${API_KEY}`;
+const API_CHANNELS = `https://ofutbol.jdoxx.com/api/channels/${API_KEY}`;
 
 // ── Estado ──
 let currentStreams = [];
@@ -862,32 +863,44 @@ function getDemoChannels() {
 }
 
 // ── Normalizar eventos desde la API ──
+// Estructura real: { code, account, shedule: [{ country-code, description, channels: [...] }] }
 function normalizeEvents(data) {
   if (!data) return getDemoEvents();
-  // Ajusta según la estructura real de tu API
-  if (Array.isArray(data)) return data.map(e => ({
-    title: e.title || e.name || e.teams || 'Evento',
-    competition: e.competition || e.league || e.category || '',
-    time: e.time || e.hour || 'EN VIVO',
-    streams: Array.isArray(e.streams) ? e.streams
-            : Array.isArray(e.channels) ? e.channels
-            : e.url ? [{ name: 'Ver', url: e.url }] : []
-  }));
-  if (data.events) return normalizeEvents(data.events);
-  if (data.data) return normalizeEvents(data.data);
-  return getDemoEvents();
+
+  // La API usa "shedule" (con typo) como key principal
+  const raw = data.shedule || data.schedule || data.events || data.data;
+  if (!raw || !raw.length) return getDemoEvents();
+
+  return raw.map(e => {
+    // Los canales pueden venir como array dentro de cada evento
+    const streams = Array.isArray(e.channels)
+      ? e.channels.map(ch => ({
+          name: ch.name || ch.channel || ch.title || 'Señal',
+          url:  ch.url  || ch.embed  || ch.src   || ''
+        }))
+      : e.url ? [{ name: 'Ver', url: e.url }] : [];
+
+    return {
+      title:       e.title       || e.name        || e.description || 'Evento',
+      competition: e.competition || e['country-code'] || e.league  || e.category || '',
+      time:        e.time        || e.hour         || e.date        || 'EN VIVO',
+      streams
+    };
+  });
 }
 
 // ── Normalizar canales desde la API ──
 function normalizeChannels(data) {
   if (!data) return getDemoChannels();
-  const list = Array.isArray(data) ? data : (data.channels || data.data || []);
+  const list = Array.isArray(data)
+    ? data
+    : (data.channels || data.canales || data.data || []);
   if (!list.length) return getDemoChannels();
   return list.map(c => ({
-    name: c.name || c.title || 'Canal',
-    category: c.category || c.group || c.type || 'General',
-    logo: c.logo || c.image || c.thumbnail || '',
-    url: c.url || c.stream || ''
+    name:     c.name     || c.title    || c.channel || 'Canal',
+    category: c.category || c.group    || c.type    || c['country-code'] || 'General',
+    logo:     c.logo     || c.image    || c.thumbnail || c.icon || '',
+    url:      c.url      || c.embed    || c.stream  || c.src   || ''
   }));
 }
 
@@ -1049,6 +1062,10 @@ async function init() {
     fetchData(API_SCHEDULE),
     fetchData(API_CHANNELS)
   ]);
+
+  // DEBUG — ver estructura real del JSON (puedes borrar estas líneas después)
+  console.log('📺 Schedule API:', JSON.stringify(scheduleData, null, 2));
+  console.log('📡 Channels API:', JSON.stringify(channelsData, null, 2));
 
   const events = normalizeEvents(scheduleData);
   window._eventsRaw = events;
