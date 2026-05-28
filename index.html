@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>TvStream - TV en Vivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #080b10;
+      --bg2:      #0e1219;
+      --bg3:      #141922;
+      --border:   #1e2a3a;
+      --accent:   #e63946;
+      --accent2:  #ff6b6b;
+      --gold:     #f4a261;
+      --text:     #e8edf5;
+      --muted:    #6b7a90;
+      --live:     #2ecc71;
+      --card-h:   #111827;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,11,16,0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      height: 56px;
+    }
+
+    .logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      background: var(--bg3);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #0d1520 0%, #0a0f18 50%, #120b0e 100%);
+      padding: 40px 20px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 120%, rgba(230,57,70,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(28px, 6vw, 46px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .hero-notice {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(230,57,70,0.1);
+      border: 1px solid rgba(230,57,70,0.25);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: var(--accent2);
+    }
+
+    /* ── SECTION ── */
+    section {
+      padding: 28px 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .section-bar {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .badge-live {
+      background: var(--live);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      animation: badge-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badge-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ── EVENTS GRID ── */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .event-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .event-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 3px 0 0 3px;
+      transform: scaleY(0);
+      transition: transform 0.2s;
+    }
+
+    .event-card:hover {
+      border-color: rgba(230,57,70,0.4);
+      background: var(--card-h);
+      transform: translateY(-2px);
+    }
+
+    .event-card:hover::before {
+      transform: scaleY(1);
+    }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .event-competition {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .event-time {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg3);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .event-teams {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .event-vs {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+      margin: 0 4px;
+    }
+
+    .event-channels {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .channel-tag {
+      font-size: 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      color: var(--muted);
+    }
+
+    /* ── CHANNELS GRID ── */
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .channel-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .channel-card:hover {
+      border-color: rgba(230,57,70,0.35);
+      background: var(--card-h);
+      transform: translateY(-2px);
+    }
+
+    .channel-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: var(--bg3);
+    }
+
+    .channel-logo-placeholder {
+      width: 56px;
+      height: 56px;
+      background: var(--bg3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .channel-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    /* ── CATEGORY FILTER ── */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── MODAL / PLAYER ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4,7,12,0.9);
+      z-index: 200;
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .player-modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 860px;
+      overflow: hidden;
+      animation: modal-in 0.25s ease;
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .player-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-report {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-report:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-close {
+      background: rgba(230,57,70,0.1);
+      border: 1px solid rgba(230,57,70,0.3);
+      color: var(--accent2);
+      font-size: 18px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s;
+    }
+
+    .btn-close:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .player-wrap {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: #000;
+    }
+
+    .player-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .player-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #000;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .player-notice {
+      padding: 10px 18px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    /* ── STREAM SELECTOR ── */
+    .stream-selector {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stream-selector::-webkit-scrollbar { display: none; }
+
+    .stream-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .stream-btn.active,
+    .stream-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── LEGAL ── */
+    #legal {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      max-width: 100%;
+      padding: 36px 24px;
+    }
+
+    #legal .inner {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    #legal h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    #legal h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 18px 0 6px;
+      color: var(--gold);
+    }
+
+    #legal p, #legal li {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+
+    #legal ul { padding-left: 18px; }
+
+    /* ── LOADING / EMPTY ── */
+    .loading-state, .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a { color: var(--muted); }
+
+    /* ── REPORT MODAL ── */
+    .report-modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      animation: modal-in 0.22s ease;
+      text-align: center;
+    }
+
+    .report-modal h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .report-modal p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .report-modal .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s;
+    }
+
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 20px;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-secondary:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 480px) {
+      .channels-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      }
+
+      .events-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-dot"></div>
+    Tv<span>Stream</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#eventos" class="active">Eventos</a></li>
+    <li><a href="#canales">Canales</a></li>
+    <li><a href="#legal">Legal</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>TV en <em>Vivo</em><br>Gratis</h1>
+  <p>Eventos deportivos, noticias, entretenimiento y más canales en un solo lugar</p>
+  <div class="hero-notice">
+    <div class="logo-dot"></div>
+    Si el reproductor no carga, presiona reproducir nuevamente
+  </div>
+</div>
+
+<!-- EVENTOS -->
+<section id="eventos">
+  <div class="section-header">
+    <div class="badge-live">En Vivo</div>
+    <h2>Eventos</h2>
+    <div class="section-bar"></div>
+  </div>
+  <div id="events-container">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Cargando eventos...
+    </div>
+  </div>
+</section>
+
+<!-- CANALES -->
+<section id="canales">
+  <div class="section-header">
+    <h2>Canales</h2>
+    <div class="section-bar"></div>
+  </div>
+  <div class="filter-bar" id="category-filter">
+    <button class="filter-btn active" data-cat="all">Todos</button>
+  </div>
+  <div class="channels-grid" id="channels-container">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      Cargando canales...
+    </div>
+  </div>
+</section>
+
+<!-- LEGAL -->
+<section id="legal">
+  <div class="inner">
+    <h2>Aviso Legal y Derechos de Autor</h2>
+    <h3>Contenido de Terceros</h3>
+    <p>Este sitio web actúa exclusivamente como un agregador de enlaces y transmisiones proporcionadas por terceros. No somos propietarios, productores ni distribuidores de ningún contenido audiovisual que se pueda visualizar a través de esta plataforma.</p>
+    <h3>Exención de Responsabilidad</h3>
+    <p>TvStream no se hace responsable del contenido proporcionado por fuentes externas. Los enlaces y transmisiones son gestionados por terceros independientes. Si usted es titular de derechos de autor y considera que algún contenido infringe sus derechos, puede contactarnos para solicitar su retiro.</p>
+    <h3>Uso Permitido</h3>
+    <ul>
+      <li>No descargar, grabar ni almacenar contenido audiovisual</li>
+      <li>No redistribuir enlaces o transmisiones a terceros</li>
+      <li>No utilizar el contenido con fines comerciales</li>
+      <li>Respetar los derechos de los titulares de contenido</li>
+    </ul>
+    <p style="margin-top:16px">Al utilizar este sitio web, usted acepta los términos aquí descritos. &mdash; Última actualización: 2026</p>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 TvStream &mdash; <a href="#legal">Aviso Legal</a>
+</footer>
+
+<!-- PLAYER OVERLAY -->
+<div class="overlay" id="player-overlay">
+  <div class="player-modal" id="player-modal">
+    <div class="player-header">
+      <div class="player-title" id="player-title">Cargando...</div>
+      <div class="player-actions">
+        <button class="btn-report" onclick="openReport()">⚠ Reportar</button>
+        <button class="btn-close" onclick="closePlayer()">✕</button>
+      </div>
+    </div>
+    <div class="player-wrap">
+      <div class="player-loading" id="player-loading">
+        <div class="spinner"></div>
+        Cargando transmisión...
+      </div>
+      <iframe id="player-iframe" allowfullscreen allow="autoplay; fullscreen"
+              referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+    </div>
+    <div class="stream-selector" id="stream-selector"></div>
+    <div class="player-notice">
+      📡 Si no carga a la primera, haz clic en reproducir nuevamente o prueba otra fuente.
+    </div>
+  </div>
+</div>
+
+<!-- REPORT OVERLAY -->
+<div class="overlay" id="report-overlay">
+  <div class="report-modal">
+    <h3>Reportar canal</h3>
+    <p>¿El canal no se reproduce correctamente? Usa el botón <strong>"Reportar"</strong> para avisar. Esto nos ayuda a arreglar los problemas rápidamente.</p>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="closeReport()">Entendido</button>
+      <button class="btn-secondary" onclick="closeReport()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────
+// CONFIG — cambia "api.php" por tu URL real
+// ────────────────────────────────────────────
+const API_SCHEDULE = 'api.php?type=schedule';
+const API_CHANNELS = 'api.php?type=channels';
+
+// ── Estado ──
+let currentStreams = [];
+let currentStreamIdx = 0;
+let allChannels = [];
+let activeCategory = 'all';
+
+// ── Fetch con fallback a datos de demo ──
+async function fetchData(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch (e) {
+    console.warn('API no disponible, usando demo:', e.message);
+    return null;
+  }
+}
+
+// ── Datos de demostración ──
+function getDemoEvents() {
+  return [
+    {
+      title: "Real Madrid vs Barcelona",
+      competition: "La Liga",
+      time: "EN VIVO",
+      streams: [{ name: "ESPN", url: "about:blank" }, { name: "Star+", url: "about:blank" }]
+    },
+    {
+      title: "Colombia vs Argentina",
+      competition: "Copa América",
+      time: "20:00",
+      streams: [{ name: "RCN", url: "about:blank" }]
+    },
+    {
+      title: "Fórmula 1 - GP Mónaco",
+      competition: "F1 2026",
+      time: "15:00",
+      streams: [{ name: "Fox Sports", url: "about:blank" }]
+    }
+  ];
+}
+
+function getDemoChannels() {
+  return [
+    { name: "ESPN", category: "Deportes", logo: "" },
+    { name: "Fox Sports", category: "Deportes", logo: "" },
+    { name: "Win Sports", category: "Deportes", logo: "" },
+    { name: "RCN", category: "Nacional", logo: "" },
+    { name: "Caracol", category: "Nacional", logo: "" },
+    { name: "CNN", category: "Noticias", logo: "" },
+    { name: "Discovery", category: "Entretenimiento", logo: "" },
+    { name: "Disney", category: "Entretenimiento", logo: "" },
+    { name: "HBO", category: "Entretenimiento", logo: "" },
+    { name: "NatGeo", category: "Documentales", logo: "" },
+    { name: "History", category: "Documentales", logo: "" },
+    { name: "MTV", category: "Música", logo: "" },
+  ];
+}
+
+// ── Normalizar eventos desde la API ──
+function normalizeEvents(data) {
+  if (!data) return getDemoEvents();
+  // Ajusta según la estructura real de tu API
+  if (Array.isArray(data)) return data.map(e => ({
+    title: e.title || e.name || e.teams || 'Evento',
+    competition: e.competition || e.league || e.category || '',
+    time: e.time || e.hour || 'EN VIVO',
+    streams: Array.isArray(e.streams) ? e.streams
+            : Array.isArray(e.channels) ? e.channels
+            : e.url ? [{ name: 'Ver', url: e.url }] : []
+  }));
+  if (data.events) return normalizeEvents(data.events);
+  if (data.data) return normalizeEvents(data.data);
+  return getDemoEvents();
+}
+
+// ── Normalizar canales desde la API ──
+function normalizeChannels(data) {
+  if (!data) return getDemoChannels();
+  const list = Array.isArray(data) ? data : (data.channels || data.data || []);
+  if (!list.length) return getDemoChannels();
+  return list.map(c => ({
+    name: c.name || c.title || 'Canal',
+    category: c.category || c.group || c.type || 'General',
+    logo: c.logo || c.image || c.thumbnail || '',
+    url: c.url || c.stream || ''
+  }));
+}
+
+// ── Renderizar eventos ──
+function renderEvents(events) {
+  const container = document.getElementById('events-container');
+  if (!events.length) {
+    container.innerHTML = '<div class="empty-state">No hay eventos en vivo ahora mismo</div>';
+    return;
+  }
+  container.innerHTML = `<div class="events-grid">${events.map((e, i) => `
+    <div class="event-card" onclick="playEvent(${i})">
+      <div class="event-meta">
+        <span class="event-competition">${e.competition}</span>
+        <span class="event-time">${e.time}</span>
+      </div>
+      <div class="event-teams">${e.title}</div>
+      ${e.streams.length ? `
+      <div class="event-channels">
+        ${e.streams.map(s => `<span class="channel-tag">${s.name || 'Señal'}</span>`).join('')}
+      </div>` : ''}
+    </div>
+  `).join('')}</div>`;
+}
+
+// ── Renderizar canales ──
+function renderChannels(channels) {
+  const container = document.getElementById('channels-container');
+  const filtered = activeCategory === 'all'
+    ? channels
+    : channels.filter(c => c.category === activeCategory);
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty-state">No hay canales en esta categoría</div>';
+    return;
+  }
+  container.innerHTML = filtered.map((c, i) => `
+    <div class="channel-card" onclick="playChannel(${channels.indexOf(c)})">
+      ${c.logo
+        ? `<img class="channel-logo" src="${c.logo}" alt="${c.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">`
+        : ''
+      }
+      <div class="channel-logo-placeholder" ${c.logo ? 'style="display:none"' : ''}>
+        ${c.name.substring(0,3).toUpperCase()}
+      </div>
+      <div class="channel-name">${c.name}</div>
+    </div>
+  `).join('');
+}
+
+// ── Filtros de categoría ──
+function buildCategoryFilter(channels) {
+  const cats = [...new Set(channels.map(c => c.category).filter(Boolean))];
+  const bar = document.getElementById('category-filter');
+  bar.innerHTML = `<button class="filter-btn active" data-cat="all">Todos</button>` +
+    cats.map(cat => `<button class="filter-btn" data-cat="${cat}">${cat}</button>`).join('');
+  bar.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.cat;
+      renderChannels(allChannels);
+    });
+  });
+}
+
+// ── Player ──
+function openPlayer(title, streams) {
+  currentStreams = streams;
+  currentStreamIdx = 0;
+  document.getElementById('player-title').textContent = title;
+  buildStreamSelector(streams);
+  loadStream(0);
+  document.getElementById('player-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePlayer() {
+  document.getElementById('player-overlay').classList.remove('open');
+  document.getElementById('player-iframe').src = 'about:blank';
+  document.body.style.overflow = '';
+}
+
+function loadStream(idx) {
+  const stream = currentStreams[idx];
+  if (!stream) return;
+  currentStreamIdx = idx;
+  const iframe = document.getElementById('player-iframe');
+  const loading = document.getElementById('player-loading');
+  loading.style.display = 'flex';
+  iframe.style.opacity = '0';
+  iframe.src = stream.url || stream.src || stream.embed || 'about:blank';
+  iframe.onload = () => {
+    loading.style.display = 'none';
+    iframe.style.opacity = '1';
+    iframe.style.transition = 'opacity 0.3s';
+  };
+  // actualizar botones
+  document.querySelectorAll('.stream-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+}
+
+function buildStreamSelector(streams) {
+  const sel = document.getElementById('stream-selector');
+  if (!streams.length) { sel.innerHTML = ''; return; }
+  sel.innerHTML = streams.map((s, i) =>
+    `<button class="stream-btn ${i===0?'active':''}" onclick="loadStream(${i})">${s.name || `Señal ${i+1}`}</button>`
+  ).join('');
+}
+
+function playEvent(idx) {
+  // data-store from renderEvents — re-fetch from raw
+  const event = window._eventsRaw[idx];
+  if (!event) return;
+  openPlayer(event.title, event.streams || []);
+}
+
+function playChannel(idx) {
+  const ch = allChannels[idx];
+  if (!ch) return;
+  const streams = ch.url ? [{ name: ch.name, url: ch.url }] : [];
+  openPlayer(ch.name, streams);
+}
+
+// ── Report ──
+function openReport() {
+  document.getElementById('report-overlay').classList.add('open');
+}
+
+function closeReport() {
+  document.getElementById('report-overlay').classList.remove('open');
+}
+
+// ── Close on overlay click ──
+document.getElementById('player-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closePlayer();
+});
+document.getElementById('report-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeReport();
+});
+
+// ── Nav active on scroll ──
+const sections = ['eventos','canales','legal'];
+window.addEventListener('scroll', () => {
+  let current = 'eventos';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 100) current = id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+// ── INIT ──
+async function init() {
+  const [scheduleData, channelsData] = await Promise.all([
+    fetchData(API_SCHEDULE),
+    fetchData(API_CHANNELS)
+  ]);
+
+  const events = normalizeEvents(scheduleData);
+  window._eventsRaw = events;
+  renderEvents(events);
+
+  allChannels = normalizeChannels(channelsData);
+  buildCategoryFilter(allChannels);
+  renderChannels(allChannels);
+}
+
+init();
+</script>
+</body>
+</html>
