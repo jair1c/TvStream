@@ -239,8 +239,17 @@
       transform: translateY(-2px);
     }
 
-    .event-card:hover::before {
-      transform: scaleY(1);
+    .event-thumb {
+      width: 100%;
+      height: 120px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .event-card:hover .event-thumb {
+      opacity: 0.9;
     }
 
     .event-meta {
@@ -801,7 +810,6 @@
 // ────────────────────────────────────────────
 const API_KEY = 'ocmzqgvwVNeL9NBPDHReGVwg78iZNI';
 const API_SCHEDULE = `https://ofutbol.jdoxx.com/api/shedule/${API_KEY}`;
-const API_CHANNELS = `https://ofutbol.jdoxx.com/api/channels/${API_KEY}`;
 
 // ── Estado ──
 let currentStreams = [];
@@ -863,45 +871,34 @@ function getDemoChannels() {
 }
 
 // ── Normalizar eventos desde la API ──
-// Estructura real: { code, account, shedule: [{ country-code, description, channels: [...] }] }
+// Estructura real: { shedule: [{ name, type, photo, play: { player-1, player-2 }, country-code, ofutbol-link }] }
 function normalizeEvents(data) {
   if (!data) return getDemoEvents();
 
-  // La API usa "shedule" (con typo) como key principal
-  const raw = data.shedule || data.schedule || data.events || data.data;
-  if (!raw || !raw.length) return getDemoEvents();
+  const raw = data.shedule || data.schedule || [];
+  if (!raw.length) return getDemoEvents();
 
   return raw.map(e => {
-    // Los canales pueden venir como array dentro de cada evento
-    const streams = Array.isArray(e.channels)
-      ? e.channels.map(ch => ({
-          name: ch.name || ch.channel || ch.title || 'Señal',
-          url:  ch.url  || ch.embed  || ch.src   || ''
-        }))
-      : e.url ? [{ name: 'Ver', url: e.url }] : [];
-
+    const streams = [];
+    if (e.play) {
+      if (e.play['player-1']) streams.push({ name: 'Señal 1', url: e.play['player-1'] });
+      if (e.play['player-2']) streams.push({ name: 'Señal 2', url: e.play['player-2'] });
+      if (e.play['player-3']) streams.push({ name: 'Señal 3', url: e.play['player-3'] });
+      if (e.play['player-4']) streams.push({ name: 'Señal 4', url: e.play['player-4'] });
+    }
     return {
-      title:       e.title       || e.name        || e.description || 'Evento',
-      competition: e.competition || e['country-code'] || e.league  || e.category || '',
-      time:        e.time        || e.hour         || e.date        || 'EN VIVO',
+      title:       e.name        || e.title       || 'Evento',
+      competition: e.type        || e['country-code'] || '',
+      photo:       e.photo       || '',
+      time:        e.time        || e.hour         || 'EN VIVO',
       streams
     };
   });
 }
 
-// ── Normalizar canales desde la API ──
+// ── Normalizar canales (solo demo por ahora, la API no tiene endpoint de canales) ──
 function normalizeChannels(data) {
-  if (!data) return getDemoChannels();
-  const list = Array.isArray(data)
-    ? data
-    : (data.channels || data.canales || data.data || []);
-  if (!list.length) return getDemoChannels();
-  return list.map(c => ({
-    name:     c.name     || c.title    || c.channel || 'Canal',
-    category: c.category || c.group    || c.type    || c['country-code'] || 'General',
-    logo:     c.logo     || c.image    || c.thumbnail || c.icon || '',
-    url:      c.url      || c.embed    || c.stream  || c.src   || ''
-  }));
+  return getDemoChannels();
 }
 
 // ── Renderizar eventos ──
@@ -913,6 +910,7 @@ function renderEvents(events) {
   }
   container.innerHTML = `<div class="events-grid">${events.map((e, i) => `
     <div class="event-card" onclick="playEvent(${i})">
+      ${e.photo ? `<div class="event-thumb" style="background-image:url('${e.photo}')"></div>` : ''}
       <div class="event-meta">
         <span class="event-competition">${e.competition}</span>
         <span class="event-time">${e.time}</span>
@@ -920,7 +918,7 @@ function renderEvents(events) {
       <div class="event-teams">${e.title}</div>
       ${e.streams.length ? `
       <div class="event-channels">
-        ${e.streams.map(s => `<span class="channel-tag">${s.name || 'Señal'}</span>`).join('')}
+        ${e.streams.map(s => `<span class="channel-tag">${s.name}</span>`).join('')}
       </div>` : ''}
     </div>
   `).join('')}</div>`;
@@ -1058,20 +1056,16 @@ window.addEventListener('scroll', () => {
 
 // ── INIT ──
 async function init() {
-  const [scheduleData, channelsData] = await Promise.all([
-    fetchData(API_SCHEDULE),
-    fetchData(API_CHANNELS)
-  ]);
+  const scheduleData = await fetchData(API_SCHEDULE);
 
-  // DEBUG — ver estructura real del JSON (puedes borrar estas líneas después)
+  // DEBUG temporal
   console.log('📺 Schedule API:', JSON.stringify(scheduleData, null, 2));
-  console.log('📡 Channels API:', JSON.stringify(channelsData, null, 2));
 
   const events = normalizeEvents(scheduleData);
   window._eventsRaw = events;
   renderEvents(events);
 
-  allChannels = normalizeChannels(channelsData);
+  allChannels = getDemoChannels();
   buildCategoryFilter(allChannels);
   renderChannels(allChannels);
 }
