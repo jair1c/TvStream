@@ -6,7 +6,7 @@ header("Cache-Control: no-cache, must-revalidate");
 $type = $_GET['type'] ?? 'schedule'; // schedule | channels
 
 $apiBase = "https://ofutbol.jdoxx.com/api/";
-$apiKey  = "ym9v1rwOhJ69YSAwYvaxmjJQGV4BLJ";
+$apiKey  = "ocmzqgvwVNeL9NBPDHReGVwg78iZNI";
 
 $endpoints = [
     'schedule' => $apiBase . "shedule/" . $apiKey,
